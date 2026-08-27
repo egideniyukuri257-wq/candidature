@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Formulaire de candidature</title>
+
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f0fe, #f5f7fa);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #0b1f3a;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #222;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+            transition: 0.3s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #0b1f3a;
+            box-shadow: 0 0 0 3px rgba(11, 31, 58, 0.1);
+        }
+
+        select:disabled {
+            background: #f1f1f1;
+            cursor: not-allowed;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #0b1f3a;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #163d70;
+        }
+
+        button:disabled {
+            background: #777;
+            cursor: not-allowed;
+        }
+
+        .message {
+            display: none;
+            margin-top: 20px;
+            padding: 14px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .loading {
+            color: #666;
+            font-size: 14px;
+            margin-top: 7px;
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+
+            body {
+                padding: 15px;
+            }
+
+            .container {
+                padding: 25px 20px;
+            }
+
+            .row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .header h1 {
+                font-size: 23px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <div class="header">
+
+        <h1>
+            Formulaire de candidature
+        </h1>
+
+    </div>
+
+
+    <form id="candidatureForm">
+
+
+        <!-- NOM -->
+
+        <div class="form-group">
+
+            <label for="nom">
+                Nom
+            </label>
+
+            <input
+                type="text"
+                id="nom"
+                name="nom"
+                placeholder="Votre nom"
+                required
+            >
+
+        </div>
+
+
+        <!-- PRENOM -->
+
+        <div class="form-group">
+
+            <label for="prenom">
+                Prénom
+            </label>
+
+            <input
+                type="text"
+                id="prenom"
+                name="prenom"
+                placeholder="Votre prénom"
+                required
+            >
+
+        </div>
+
+
+        <!-- PAYS -->
+
+        <div class="form-group">
+
+            <label for="pays">
+                Pays
+            </label>
+
+            <select
+                id="pays"
+                name="pays"
+                required
+            >
+
+                <option value="">
+                    Chargement des pays...
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <!-- UNIVERSITE -->
+
+        <div class="form-group">
+
+            <label for="universite">
+                Université
+            </label>
+
+            <select
+                id="universite"
+                name="universite"
+                required
+                disabled
+            >
+
+                <option value="">
+                    Sélectionnez d'abord un pays
+                </option>
+
+            </select>
+
+            <div
+                id="loadingUniversites"
+                class="loading"
+            >
+                Chargement des universités...
+            </div>
+
+        </div>
+
+
+        <!-- BOUTON -->
+
+        <button
+            type="submit"
+            id="submitButton"
+        >
+            Soumettre la candidature
+        </button>
+
+
+    </form>
+
+
+    <!-- MESSAGE -->
+
+    <div
+        id="message"
+        class="message"
+    ></div>
+
+
+</div>
+
+
+
+<script>
+
+
+// ==================================================
+// URL GOOGLE APPS SCRIPT
+// ==================================================
+//
+// IMPORTANT :
+// Remplace cette URL par ton URL /exec.
+//
+// Exemple :
+// https://script.google.com/macros/s/XXXXXXXX/exec
+//
+// ==================================================
+
+const GOOGLE_SCRIPT_URL =
+    "https://script.google.com/macros/s/AKfycby1Wbjvlk17ckO_riRNUwR0zlBgeOlPTTKWSiYpeLo0O2Jk5XBlWvpwVQmnwtRhPlMc_A/exec";
+
+
+
+// ==================================================
+// API PAYS
+// ==================================================
+
+const API_PAYS =
+    "https://raw.githubusercontent.com/mledoze/countries/master/countries.json";
+
+
+
+// ==================================================
+// API UNIVERSITES
+// ==================================================
+
+const API_UNIVERSITES =
+    "https://raw.githubusercontent.com/Hipo/university-domains-list/master/world_universities_and_domains.json";
+
+
+
+// ==================================================
+// ELEMENTS
+// ==================================================
+
+const paysSelect =
+    document.getElementById("pays");
+
+const universiteSelect =
+    document.getElementById("universite");
+
+const loadingUniversites =
+    document.getElementById("loadingUniversites");
+
+const form =
+    document.getElementById("candidatureForm");
+
+const message =
+    document.getElementById("message");
+
+const submitButton =
+    document.getElementById("submitButton");
+
+
+
+// ==================================================
+// VARIABLES
+// ==================================================
+
+let paysData = [];
+
+let universitesData = [];
+
+
+
+// ==================================================
+// CHARGER LES PAYS
+// ==================================================
+
+async function chargerPays() {
+
+    try {
+
+        const response =
+            await fetch(API_PAYS);
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Erreur lors du chargement des pays."
+            );
+
+        }
+
+        paysData =
+            await response.json();
+
+
+        // Trier les pays
+
+        paysData.sort(
+            (a, b) => {
+
+                const nomA =
+                    a.name?.common || "";
+
+                const nomB =
+                    b.name?.common || "";
+
+                return nomA.localeCompare(
+                    nomB,
+                    "fr"
+                );
+
+            }
+        );
+
+
+        // Vider
+
+        paysSelect.innerHTML = "";
+
+
+        // Option par défaut
+
+        const option =
+            document.createElement("option");
+
+        option.value = "";
+
+        option.textContent =
+            "Sélectionnez un pays";
+
+        paysSelect.appendChild(option);
+
+
+        // Ajouter les pays
+
+        paysData.forEach(
+            pays => {
+
+                if (
+                    !pays.cca2 ||
+                    !pays.name?.common
+                ) {
+                    return;
+                }
+
+
+                const option =
+                    document.createElement("option");
+
+
+                option.value =
+                    pays.cca2.toUpperCase();
+
+
+                option.textContent =
+                    `${pays.flag || ""} ${pays.name.common}`;
+
+
+                paysSelect.appendChild(
+                    option
+                );
+
+            }
+        );
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        paysSelect.innerHTML = `
+            <option value="">
+                Impossible de charger les pays
+            </option>
+        `;
+
+        afficherMessage(
+            "Impossible de charger les pays.",
+            "error"
+        );
+
+    }
+
+}
+
+
+
+// ==================================================
+// CHARGER LES UNIVERSITES
+// ==================================================
+
+async function chargerUniversites() {
+
+    try {
+
+        loadingUniversites.style.display =
+            "block";
+
+
+        const response =
+            await fetch(API_UNIVERSITES);
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Erreur lors du chargement des universités."
+            );
+
+        }
+
+
+        universitesData =
+            await response.json();
+
+
+        console.log(
+            "Nombre d'universités :",
+            universitesData.length
+        );
+
+    }
+    catch (error) {
+
+        console.error(error);
+
+        afficherMessage(
+            "Impossible de charger les universités.",
+            "error"
+        );
+
+    }
+    finally {
+
+        loadingUniversites.style.display =
+            "none";
+
+    }
+
+}
+
+
+
+// ==================================================
+// CHANGEMENT DU PAYS
+// ==================================================
+
+paysSelect.addEventListener(
+    "change",
+    function () {
+
+
+        const codePays =
+            this.value.toUpperCase();
+
+
+        // Réinitialiser
+
+        universiteSelect.innerHTML = "";
+
+        universiteSelect.disabled = true;
+
+
+        // Aucun pays
+
+        if (!codePays) {
+
+            universiteSelect.innerHTML = `
+                <option value="">
+                    Sélectionnez d'abord un pays
+                </option>
+            `;
+
+            return;
+
+        }
+
+
+        // Chercher universités
+
+        const universites =
+            universitesData
+                .filter(
+                    universite => {
+
+                        return (
+                            universite.alpha_two_code &&
+                            universite.alpha_two_code
+                                .toUpperCase() ===
+                            codePays
+                        );
+
+                    }
+                )
+                .sort(
+                    (a, b) => {
+
+                        return (
+                            a.name || ""
+                        ).localeCompare(
+                            b.name || "",
+                            "fr"
+                        );
+
+                    }
+                );
+
+
+        // Aucune université
+
+        if (
+            universites.length === 0
+        ) {
+
+            universiteSelect.innerHTML = `
+                <option value="">
+                    Aucune université trouvée pour ce pays
+                </option>
+            `;
+
+            return;
+
+        }
+
+
+        // Première option
+
+        universiteSelect.innerHTML = `
+            <option value="">
+                Sélectionnez une université
+            </option>
+        `;
+
+
+        // Ajouter universités
+
+        universites.forEach(
+            universite => {
+
+                const option =
+                    document.createElement(
+                        "option"
+                    );
+
+
+                option.value =
+                    universite.name;
+
+
+                option.textContent =
+                    universite.name;
+
+
+                // Domaine
+
+                if (
+                    universite.domains &&
+                    universite.domains.length > 0
+                ) {
+
+                    option.dataset.domain =
+                        universite.domains[0];
+
+                }
+
+
+                // Site web
+
+                if (
+                    universite.web_pages &&
+                    universite.web_pages.length > 0
+                ) {
+
+                    option.dataset.website =
+                        universite.web_pages[0];
+
+                }
+
+
+                universiteSelect.appendChild(
+                    option
+                );
+
+            }
+        );
+
+
+        // Activer
+
+        universiteSelect.disabled =
+            false;
+
+
+        console.log(
+            universites.length +
+            " université(s) trouvée(s)."
+        );
+
+    }
+);
+
+
+
+// ==================================================
+// SOUMISSION
+// ==================================================
+
+form.addEventListener(
+    "submit",
+    async function (event) {
+
+
+        event.preventDefault();
+
+
+        // Nom
+
+        const nom =
+            document
+                .getElementById("nom")
+                .value
+                .trim();
+
+
+        // Prénom
+
+        const prenom =
+            document
+                .getElementById("prenom")
+                .value
+                .trim();
+
+
+        // Pays
+
+        const codePays =
+            paysSelect.value;
+
+
+        const nomPays =
+            paysSelect.options[
+                paysSelect.selectedIndex
+            ]?.text || "";
+
+
+        // Université
+
+        const universite =
+            universiteSelect.value;
+
+
+
+        // Vérification
+
+        if (
+            !nom ||
+            !prenom ||
+            !codePays ||
+            !universite
+        ) {
+
+            afficherMessage(
+                "Veuillez remplir tous les champs.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        // Vérification URL
+
+        if (
+            GOOGLE_SCRIPT_URL ===
+            "COLLE_ICI_TON_URL_GOOGLE_APPS_SCRIPT"
+        ) {
+
+            afficherMessage(
+                "Veuillez configurer l'URL Google Apps Script.",
+                "error"
+            );
+
+            return;
+
+        }
+
+
+        // Données
+
+        const candidature = {
+
+            nom: nom,
+
+            prenom: prenom,
+
+            pays: nomPays,
+
+            code_pays: codePays,
+
+            universite: universite
+
+        };
+
+
+        console.log(
+            "Candidature :",
+            candidature
+        );
+
+
+        // Bouton
+
+        submitButton.disabled = true;
+
+        submitButton.textContent =
+            "Enregistrement...";
+
+
+        try {
+
+
+            await fetch(
+                GOOGLE_SCRIPT_URL,
+                {
+
+                    method: "POST",
+
+                    mode: "no-cors",
+
+                    headers: {
+                        "Content-Type":
+                            "text/plain;charset=utf-8"
+                    },
+
+                    body:
+                        JSON.stringify(
+                            candidature
+                        )
+
+                }
+            );
+
+
+            // Succès
+
+            afficherMessage(
+                "Votre candidature a été enregistrée avec succès !",
+                "success"
+            );
+
+
+            // Réinitialiser
+
+            form.reset();
+
+
+            universiteSelect.innerHTML = `
+                <option value="">
+                    Sélectionnez d'abord un pays
+                </option>
+            `;
+
+
+            universiteSelect.disabled =
+                true;
+
+
+        }
+        catch (error) {
+
+            console.error(
+                "Erreur :",
+                error
+            );
+
+
+            afficherMessage(
+                "Erreur lors de l'enregistrement.",
+                "error"
+            );
+
+        }
+        finally {
+
+            submitButton.disabled =
+                false;
+
+            submitButton.textContent =
+                "Soumettre la candidature";
+
+        }
+
+    }
+);
+
+
+
+// ==================================================
+// AFFICHER MESSAGE
+// ==================================================
+
+function afficherMessage(
+    texte,
+    type
+) {
+
+    message.textContent =
+        texte;
+
+    message.className =
+        "message " + type;
+
+    message.style.display =
+        "block";
+
+
+    setTimeout(
+        () => {
+
+            message.style.display =
+                "none";
+
+        },
+        5000
+    );
+
+}
+
+
+
+// ==================================================
+// INITIALISATION
+// ==================================================
+
+async function initialiser() {
+
+    await Promise.all([
+
+        chargerPays(),
+
+        chargerUniversites()
+
+    ]);
+
+}
+
+
+initialiser();
+
+
+</script>
+
+
+</body>
+
+</html>
